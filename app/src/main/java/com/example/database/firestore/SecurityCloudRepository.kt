@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.R
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -21,24 +22,39 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
 class SecurityCloudRepository(
-    private val db: FirebaseFirestore,
-    private val auth: FirebaseAuth = Firebase.auth
+    private val db: FirebaseFirestore? = null,
+    private val auth: FirebaseAuth? = null
 ) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        db = if (runCatching { FirebaseApp.getApps(context.applicationContext).isNotEmpty() }.getOrDefault(false)) {
+            runCatching {
+                FirebaseFirestore.getInstance(
+                    context.applicationContext.getString(R.string.firestore_database_id)
+                )
+            }.getOrNull()
+        } else {
+            null
+        },
+        auth = if (runCatching { FirebaseApp.getApps(context.applicationContext).isNotEmpty() }.getOrDefault(false)) {
+            runCatching { Firebase.auth }.getOrNull()
+        } else {
+            null
+        }
     )
 
+    private fun requireDb(): FirebaseFirestore {
+        return db ?: throw IllegalStateException("Firebase is not configured in this build.")
+    }
+
     private fun requireUserId(): String {
-        return auth.currentUser?.uid
+        return auth?.currentUser?.uid
             ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
     }
 
     fun observeProfile(userId: String): Flow<UserSecurityProfile?> = flow {
         val uid = requireUserId()
         check(uid == userId) { "Signed-in user mismatch" }
-        val docRef = db.collection("users").document(userId)
+        val docRef = requireDb().collection("users").document(userId)
         emitAll(
             docRef.snapshots()
                 .map { snapshot ->
@@ -57,7 +73,7 @@ class SecurityCloudRepository(
     fun observeDevices(userId: String): Flow<List<TrackedDevice>> = flow {
         val uid = requireUserId()
         check(uid == userId) { "Signed-in user mismatch" }
-        val colRef = db.collection("users").document(userId).collection("devices")
+        val colRef = requireDb().collection("users").document(userId).collection("devices")
         emitAll(
             colRef.snapshots()
                 .map { snapshot ->
@@ -76,7 +92,7 @@ class SecurityCloudRepository(
     fun observeCurrentDevice(userId: String, deviceId: String): Flow<TrackedDevice?> = flow {
         val uid = requireUserId()
         check(uid == userId) { "Signed-in user mismatch" }
-        val docRef = db.collection("users").document(userId).collection("devices").document(deviceId)
+        val docRef = requireDb().collection("users").document(userId).collection("devices").document(deviceId)
         emitAll(
             docRef.snapshots()
                 .map { snapshot ->
@@ -95,7 +111,7 @@ class SecurityCloudRepository(
     fun observeSecurityEvents(userId: String): Flow<List<SecurityEventDoc>> = flow {
         val uid = requireUserId()
         check(uid == userId) { "Signed-in user mismatch" }
-        val query = db.collection("users").document(userId)
+        val query = requireDb().collection("users").document(userId)
             .collection("security_events")
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(100)
@@ -118,7 +134,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid)
+            val docRef = requireDb().collection("users").document(uid)
             docPath = docRef.path
             val existing = docRef.get().await()
             if (!existing.exists()) {
@@ -158,7 +174,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid)
+            val docRef = requireDb().collection("users").document(uid)
             docPath = docRef.path
             docRef.update(
                 mapOf(
@@ -183,7 +199,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid)
+            val docRef = requireDb().collection("users").document(uid)
             docPath = docRef.path
             docRef.update(
                 mapOf(
@@ -216,7 +232,7 @@ class SecurityCloudRepository(
         return try {
             val uid = requireUserId()
             require(deviceId.isNotBlank()) { "deviceId must not be blank" }
-            val docRef = db.collection("users").document(uid).collection("devices").document(deviceId)
+            val docRef = requireDb().collection("users").document(uid).collection("devices").document(deviceId)
             docPath = docRef.path
             val existing = docRef.get().await()
             val modelLabel = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim().take(80)
@@ -281,7 +297,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown/devices/$deviceId"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("devices").document(deviceId)
+            val docRef = requireDb().collection("users").document(uid).collection("devices").document(deviceId)
             docPath = docRef.path
             val updates = mutableMapOf<String, Any>(
                 "remoteRingRequested" to requested,
@@ -304,7 +320,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown/devices/$deviceId"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("devices").document(deviceId)
+            val docRef = requireDb().collection("users").document(uid).collection("devices").document(deviceId)
             docPath = docRef.path
             docRef.update(
                 mapOf(
@@ -333,7 +349,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown/security_events"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("security_events").document()
+            val docRef = requireDb().collection("users").document(uid).collection("security_events").document()
             docPath = docRef.path
             val payload = buildMap<String, Any> {
                 put("userId", uid)
@@ -360,7 +376,7 @@ class SecurityCloudRepository(
         var docPath = "users/unknown"
         return try {
             val uid = requireUserId()
-            val userDoc = db.collection("users").document(uid)
+            val userDoc = requireDb().collection("users").document(uid)
             docPath = userDoc.path
 
             val devicesSnap = userDoc.collection("devices").get().await()
@@ -387,7 +403,7 @@ class SecurityCloudRepository(
             .firstOrNull()
         if (firestoreError == null && error is CancellationException) throw error
         val exceptionToLog = firestoreError ?: (error as? Exception)
-        if (exceptionToLog != null && auth.currentUser?.uid == expectedUid) {
+        if (exceptionToLog != null && auth?.currentUser?.uid == expectedUid) {
             handleFirestoreError(exceptionToLog, op, path)
         }
     }

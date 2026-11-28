@@ -48,15 +48,27 @@ jobs:
           gradle-version: "9.9.3"
 
       - name: Prepare debug keystore
+        shell: bash
         run: |
-          if [ -f debug.keystore.base64 ]; then
+          if [ ! -s debug.keystore ] && [ -s debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           fi
+          if [ ! -s debug.keystore ]; then
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          ls -lh debug.keystore
 
       - name: Build Debug APK
         run: >
           gradle :app:assembleDebug
-          --stacktrace
           --console=plain
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
           -Dorg.gradle.workers.max=2
@@ -71,7 +83,6 @@ jobs:
       - name: Run Unit & Robolectric Tests
         run: >
           gradle :app:testDebugUnitTest
-          --stacktrace
           --console=plain
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
           -Dorg.gradle.workers.max=2
