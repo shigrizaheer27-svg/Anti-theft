@@ -1,8 +1,5 @@
 package com.example.ui.screens
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -514,12 +511,6 @@ fun PinSetupScreen(
     var confirmPin by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
-    val cameraLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        onToggleIntruderAlert(granted)
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -610,17 +601,14 @@ fun PinSetupScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Wrong PIN Intruder Alert", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                text = "Logs timestamped failed in-app PIN attempts (${settings.failedPinAttempts} recorded). Optional camera permission enables disclosed intruder alerts.",
+                                text = "Records timestamped failed in-app PIN attempts (${settings.failedPinAttempts} recorded) and alerts you in security history. No camera photos are captured.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
                             checked = settings.intruderAlertEnabled,
-                            onCheckedChange = { enable ->
-                                if (enable) cameraLauncher.launch(Manifest.permission.CAMERA)
-                                else onToggleIntruderAlert(false)
-                            }
+                            onCheckedChange = { enable -> onToggleIntruderAlert(enable) }
                         )
                     }
                 }

@@ -285,7 +285,7 @@ fun EmbeddedPinPad(
                                         Icon(
                                             imageVector = Icons.Filled.Check,
                                             contentDescription = "Confirm PIN",
-                                            tint = if (enabled) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -407,4 +407,46 @@ fun InfoDisclosureBanner(
             )
         }
     }
+}
+
+@Composable
+fun LocationDisclosureDialog(
+    onAccept: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Location Data Disclosure",
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Anti-Theft Guard collects foreground device location (approximate or precise GPS/Wi-Fi) only when you tap Locate or during an active theft alarm to display your device on the map and save its Last Known Location.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "• No silent background location tracking.\n• Coordinates are stored on your device and synced only if you choose to sign in with Google.\n• Never shared with advertisers or third parties.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onAccept,
+                modifier = Modifier.testTag("location_disclosure_accept_button")
+            ) {
+                Text("Agree & Continue")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Not Now")
+            }
+        }
+    )
 }

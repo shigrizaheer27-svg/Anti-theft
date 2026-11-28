@@ -63,7 +63,7 @@ data class SecuritySettings(
     val pinSalt: String = "",
     val failedPinAttempts: Int = 0,
     val intruderAlertEnabled: Boolean = false,
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val onboardingCompleted: Boolean = false,
     val permissionsPrompted: Boolean = false,
     val deviceId: String = "",
@@ -159,7 +159,7 @@ class SettingsDataStore(private val context: Context) {
             pinSalt = prefs[Keys.PIN_SALT] ?: "",
             failedPinAttempts = prefs[Keys.FAILED_PIN_ATTEMPTS] ?: 0,
             intruderAlertEnabled = prefs[Keys.INTRUDER_ALERT_ENABLED] ?: false,
-            themeMode = ThemeMode.entries.firstOrNull { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.DARK,
+            themeMode = ThemeMode.entries.firstOrNull { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.LIGHT,
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false,
             deviceId = prefs[Keys.DEVICE_ID] ?: "",
@@ -306,5 +306,9 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun setSelectedPlanWire(wire: String) {
         context.securityDataStore.edit { it[Keys.SELECTED_PLAN_WIRE] = wire }
+    }
+
+    suspend fun clearAllLocalData() {
+        context.securityDataStore.edit { it.clear() }
     }
 }

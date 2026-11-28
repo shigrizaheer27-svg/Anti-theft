@@ -70,7 +70,6 @@ class DeviceSystemBridge(private val appContext: Context) {
     fun simStateLabel(): String = DeviceTelemetryHelper.simStateLabel(appContext)
     fun hasNotificationPerm(): Boolean = DeviceTelemetryHelper.hasNotificationPermission(appContext)
     fun hasLocationPerm(): Boolean = DeviceTelemetryHelper.hasLocationPermission(appContext)
-    fun hasCameraPerm(): Boolean = DeviceTelemetryHelper.hasCameraPermission(appContext)
     fun isIgnoringBatteryOpt(): Boolean = DeviceTelemetryHelper.isIgnoringBatteryOptimizations(appContext)
     fun hasDndPolicyAccess(): Boolean {
         val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
@@ -641,11 +640,47 @@ class SecurityViewModel(
         }
     }
 
+    fun clearCachedLocation() {
+        viewModelScope.launch {
+            localDao.clearCachedLocation()
+            _statusBanner.value = "Cached last known location cleared from this device."
+        }
+    }
+
+    fun resetAllLocalData() {
+        viewModelScope.launch {
+            systemBridge.stopProtectionService()
+            systemBridge.stopAllAlarms()
+            localDao.clearEvents()
+            localDao.clearCachedLocation()
+            settingsStore.clearAllLocalData()
+            settingsStore.setOnboardingCompleted(true)
+            settingsStore.setPermissionsPrompted(true)
+            _statusBanner.value = "All local settings, PIN, location cache, and logs have been reset."
+        }
+    }
+
+    fun deleteCloudDataAndSignOut(onAfterDelete: () -> Unit) {
+        if (!isSignedIn) {
+            _statusBanner.value = "No cloud account connected."
+            return
+        }
+        viewModelScope.launch {
+            val res = cloudRepo.deleteUserCloudData()
+            if (res.isSuccess) {
+                localDao.clearCachedLocation()
+                _statusBanner.value = "Your cloud profile, devices, and event history have been deleted."
+                onAfterDelete()
+            } else {
+                _statusBanner.value = "Failed to delete cloud data: ${res.exceptionOrNull()?.localizedMessage}"
+            }
+        }
+    }
+
     fun permissionSnapshot(): PermissionSnapshot {
         return PermissionSnapshot(
             notificationsGranted = systemBridge.hasNotificationPerm(),
             locationGranted = systemBridge.hasLocationPerm(),
-            cameraGranted = systemBridge.hasCameraPerm(),
             ignoringBatteryOpt = systemBridge.isIgnoringBatteryOpt(),
             dndPolicyAccess = systemBridge.hasDndPolicyAccess(),
             simLabel = systemBridge.simStateLabel()
@@ -689,7 +724,6 @@ class SecurityViewModel(
 data class PermissionSnapshot(
     val notificationsGranted: Boolean,
     val locationGranted: Boolean,
-    val cameraGranted: Boolean,
     val ignoringBatteryOpt: Boolean,
     val dndPolicyAccess: Boolean,
     val simLabel: String

@@ -21,12 +21,15 @@ import com.example.database.firestore.UserSecurityProfile
 import com.example.protection.BatteryTelemetry
 import com.example.protection.DeviceTelemetryHelper
 import com.example.sensors.SensorCapabilities
+import com.example.ui.PermissionSnapshot
 import com.example.ui.UiState
 import com.example.ui.screens.AlarmScreen
 import com.example.ui.screens.FindPhoneScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.PrivacyCenterScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.AntiTheftGuardTheme
+import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -214,5 +217,37 @@ class ExampleRobolectricTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Local Testing Mode").assertIsDisplayed()
         composeRule.onNodeWithTag("google_sign_in_button").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun default_theme_is_light_and_privacy_center_displays_play_policy_controls() {
+        assertEquals(ThemeMode.LIGHT, SecuritySettings().themeMode)
+
+        composeRule.setContent {
+            AntiTheftGuardTheme {
+                PrivacyCenterScreen(
+                    isSignedIn = false,
+                    snapshot = PermissionSnapshot(
+                        notificationsGranted = true,
+                        locationGranted = false,
+                        ignoringBatteryOpt = false,
+                        dndPolicyAccess = false,
+                        simLabel = "SIM Ready"
+                    ),
+                    onBack = {},
+                    onRefreshSnapshot = {},
+                    onOpenSystemSettings = {},
+                    onClearLocalHistory = {},
+                    onClearCachedLocation = {},
+                    onResetAllLocalData = {},
+                    onDeleteCloudData = {}
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("In-App Privacy Policy").assertIsDisplayed()
+        composeRule.onNodeWithTag("clear_cached_location_button").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reset_local_data_button").performScrollTo().assertIsDisplayed()
     }
 }

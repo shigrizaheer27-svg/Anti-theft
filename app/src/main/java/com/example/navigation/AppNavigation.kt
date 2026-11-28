@@ -477,11 +477,19 @@ private fun AppContent(
             composable(AppRoutes.PRIVACY) {
                 var snapshot by remember { mutableStateOf(viewModel.permissionSnapshot()) }
                 PrivacyCenterScreen(
+                    isSignedIn = viewModel.isSignedIn,
                     snapshot = snapshot,
                     onBack = { navController.popBackStack() },
                     onRefreshSnapshot = { snapshot = viewModel.permissionSnapshot() },
                     onOpenSystemSettings = { viewModel.openSystemAppSettings() },
-                    onClearLocalHistory = { viewModel.clearLocalHistory() }
+                    onClearLocalHistory = { viewModel.clearLocalHistory() },
+                    onClearCachedLocation = { viewModel.clearCachedLocation() },
+                    onResetAllLocalData = { viewModel.resetAllLocalData() },
+                    onDeleteCloudData = {
+                        viewModel.deleteCloudDataAndSignOut {
+                            signOutUser(credentialManager, scope)
+                        }
+                    }
                 )
             }
 

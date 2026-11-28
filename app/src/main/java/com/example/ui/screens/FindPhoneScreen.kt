@@ -60,6 +60,7 @@ import com.example.database.firestore.TrackedDevice
 import com.example.protection.DeviceTelemetryHelper
 import com.example.ui.UiState
 import com.example.ui.components.InfoDisclosureBanner
+import com.example.ui.components.LocationDisclosureDialog
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import java.text.SimpleDateFormat
@@ -85,6 +86,7 @@ fun FindPhoneScreen(
 ) {
     val context = LocalContext.current
     var hasLocPerm by remember { mutableStateOf(DeviceTelemetryHelper.hasLocationPermission(context)) }
+    var showLocationDisclosure by remember { mutableStateOf(false) }
     val locPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
@@ -240,12 +242,7 @@ fun FindPhoneScreen(
                                 if (hasLocPerm) {
                                     onLocateNow()
                                 } else {
-                                    locPermLauncher.launch(
-                                        arrayOf(
-                                            Manifest.permission.ACCESS_FINE_LOCATION,
-                                            Manifest.permission.ACCESS_COARSE_LOCATION
-                                        )
-                                    )
+                                    showLocationDisclosure = true
                                 }
                             },
                             enabled = !isLocating,
@@ -469,5 +466,20 @@ fun FindPhoneScreen(
 
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (showLocationDisclosure) {
+        LocationDisclosureDialog(
+            onAccept = {
+                showLocationDisclosure = false
+                locPermLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            },
+            onDismiss = { showLocationDisclosure = false }
+        )
     }
 }

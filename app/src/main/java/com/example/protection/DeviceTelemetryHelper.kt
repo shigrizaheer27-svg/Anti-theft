@@ -141,11 +141,6 @@ object DeviceTelemetryHelper {
         return fine || coarse
     }
 
-    fun hasCameraPermission(context: Context): Boolean {
-        return ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-            PackageManager.PERMISSION_GRANTED
-    }
-
     fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
         return pm.isIgnoringBatteryOptimizations(context.packageName)

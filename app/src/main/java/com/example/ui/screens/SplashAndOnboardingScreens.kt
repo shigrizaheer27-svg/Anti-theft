@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.protection.DeviceTelemetryHelper
 import com.example.ui.components.InfoDisclosureBanner
+import com.example.ui.components.LocationDisclosureDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -294,6 +295,7 @@ fun PermissionSetupScreen(
     val context = LocalContext.current
     var notifGranted by remember { mutableStateOf(DeviceTelemetryHelper.hasNotificationPermission(context)) }
     var locationGranted by remember { mutableStateOf(DeviceTelemetryHelper.hasLocationPermission(context)) }
+    var showLocationDisclosure by remember { mutableStateOf(false) }
 
     val notifLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -351,22 +353,15 @@ fun PermissionSetupScreen(
 
             PermissionItemCard(
                 title = "Find My Phone Location",
-                description = "Used when locating your phone or saving last known coordinates during an alarm.",
+                description = "Foreground-only access used when you tap Locate or during an alarm. Never tracks silently in the background.",
                 icon = Icons.Filled.LocationOn,
                 granted = locationGranted,
                 buttonTag = "grant_location_button",
-                onGrant = {
-                    locationLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }
+                onGrant = { showLocationDisclosure = true }
             )
 
             InfoDisclosureBanner(
-                text = "Note: Android may restrict background services if the app is force-stopped or placed in deep battery saver. Motion sensors work on-device without internet."
+                text = "Privacy Commitment: Motion sensors run strictly on-device, zero ads or third-party trackers are used, and cloud sync is completely optional. Android may pause background services if the app is force-stopped."
             )
 
             Spacer(Modifier.weight(1f))
@@ -386,6 +381,21 @@ fun PermissionSetupScreen(
                 Text("Go to Security Dashboard", style = MaterialTheme.typography.labelLarge)
             }
         }
+    }
+
+    if (showLocationDisclosure) {
+        LocationDisclosureDialog(
+            onAccept = {
+                showLocationDisclosure = false
+                locationLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            },
+            onDismiss = { showLocationDisclosure = false }
+        )
     }
 }
 

@@ -37,7 +37,9 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -67,6 +69,7 @@ import com.example.protection.SecurityAdvisorReport
 import com.example.ui.PermissionSnapshot
 import com.example.ui.UiState
 import com.example.ui.components.InfoDisclosureBanner
+import com.example.ui.components.LocationDisclosureDialog
 import com.example.ui.components.SecurityTopBar
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.ThemeMode
@@ -186,8 +189,8 @@ fun SettingsScreen(
                 onClick = onOpenAdvisor
             )
             SettingsNavTile(
-                title = "Privacy & Permissions Center",
-                subtitle = "Permission controls, OS limits & local log cleanup",
+                title = "Privacy Policy & Data Safety",
+                subtitle = "Play Store privacy disclosures, permissions & data deletion",
                 icon = Icons.Filled.PrivacyTip,
                 tag = "settings_privacy_tile",
                 onClick = onOpenPrivacy
@@ -458,14 +461,21 @@ fun SecurityAdvisorScreen(
 
 @Composable
 fun PrivacyCenterScreen(
+    isSignedIn: Boolean,
     snapshot: PermissionSnapshot,
     onBack: () -> Unit,
     onRefreshSnapshot: () -> Unit,
     onOpenSystemSettings: () -> Unit,
-    onClearLocalHistory: () -> Unit
+    onClearLocalHistory: () -> Unit,
+    onClearCachedLocation: () -> Unit,
+    onResetAllLocalData: () -> Unit,
+    onDeleteCloudData: () -> Unit
 ) {
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onRefreshSnapshot() }
     val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onRefreshSnapshot() }
+    var showLocationDisclosure by remember { mutableStateOf(false) }
+    var showResetLocalConfirm by remember { mutableStateOf(false) }
+    var showDeleteCloudConfirm by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -479,7 +489,7 @@ fun PrivacyCenterScreen(
                 .widthIn(max = 720.dp)
                 .fillMaxSize()
         ) {
-            SecurityTopBar(title = "Privacy & Permissions", onBack = onBack)
+            SecurityTopBar(title = "Privacy Policy & Safety", onBack = onBack)
 
             Column(
                 modifier = Modifier
@@ -489,16 +499,50 @@ fun PrivacyCenterScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 InfoDisclosureBanner(
-                    text = "Anti-Theft Guard performs sensor monitoring strictly on-device and syncs location/recovery only to your authenticated Google account. Background monitoring cannot survive manual Force Stop by Android OS."
+                    text = "Google Play Data Safety Commitment: Anti-Theft Guard contains no ads, no third-party analytics SDKs, and never sells or shares user data. Sensor monitoring runs strictly on-device."
                 )
+
+                // Privacy Policy Card
+                Card(
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("In-App Privacy Policy", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "1. On-Device Sensors: Accelerometer, gyroscope, and proximity sensors are processed in real time in memory to detect theft movement. Sensor readings are never recorded or uploaded.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "2. Foreground Location: Coarse/fine location is accessed only when you tap Locate or during an active alarm to display map coordinates and cache your Last Known Location on-device.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "3. Optional Cloud Account: Running without an account stores everything strictly on your device. If you sign in with Google, your recovery profile, device telemetry, and event logs are isolated to your Firebase UID.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "4. Permissions Minimized: We do not request Camera, Contacts, Microphone, Call Logs, SMS, Storage/Media, or Background Location permissions.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
 
                 PermissionStatusRow("Notifications (Android 13+)", snapshot.notificationsGranted) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
-                PermissionStatusRow("Location (Find My Phone)", snapshot.locationGranted) {
-                    locLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                PermissionStatusRow("Foreground Location (Find My Phone)", snapshot.locationGranted) {
+                    showLocationDisclosure = true
                 }
                 PermissionStatusRow("Battery Optimization Bypass", snapshot.ignoringBatteryOpt) {
                     onOpenSystemSettings()
@@ -525,6 +569,12 @@ fun PrivacyCenterScreen(
                     }
                 }
 
+                Text(
+                    text = "Data Controls & Deletion",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
                 OutlinedButton(
                     onClick = onOpenSystemSettings,
                     modifier = Modifier
@@ -535,15 +585,107 @@ fun PrivacyCenterScreen(
                 }
 
                 OutlinedButton(
+                    onClick = onClearCachedLocation,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("clear_cached_location_button")
+                ) {
+                    Text("Clear Cached Location")
+                }
+
+                OutlinedButton(
                     onClick = onClearLocalHistory,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
+                        .testTag("clear_local_logs_button")
                 ) {
                     Text("Clear On-Device Security Logs")
                 }
+
+                OutlinedButton(
+                    onClick = { showResetLocalConfirm = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("reset_local_data_button")
+                ) {
+                    Text("Reset All Local App Data")
+                }
+
+                if (isSignedIn) {
+                    Button(
+                        onClick = { showDeleteCloudConfirm = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                            .testTag("delete_cloud_data_button")
+                    ) {
+                        Text("Delete Cloud Data & Sign Out")
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
             }
         }
+    }
+
+    if (showLocationDisclosure) {
+        LocationDisclosureDialog(
+            onAccept = {
+                showLocationDisclosure = false
+                locLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            },
+            onDismiss = { showLocationDisclosure = false }
+        )
+    }
+
+    if (showResetLocalConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetLocalConfirm = false },
+            title = { Text("Reset All Local Data?") },
+            text = { Text("This clears your local security PIN, cached GPS coordinates, recovery message, and on-device event logs.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetLocalConfirm = false
+                        onResetAllLocalData()
+                    }
+                ) { Text("Reset") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetLocalConfirm = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showDeleteCloudConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteCloudConfirm = false },
+            title = { Text("Delete Cloud Account Data?") },
+            text = { Text("This permanently deletes your recovery profile, synced devices, and cloud event history from Firebase and signs you out.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteCloudConfirm = false
+                        onDeleteCloudData()
+                    }
+                ) { Text("Delete & Sign Out") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteCloudConfirm = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 

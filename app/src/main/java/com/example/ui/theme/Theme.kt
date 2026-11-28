@@ -85,7 +85,7 @@ val SecurityShapes = Shapes(
 
 @Composable
 fun AntiTheftGuardTheme(
-    themeMode: ThemeMode = ThemeMode.DARK,
+    themeMode: ThemeMode = ThemeMode.LIGHT,
     content: @Composable () -> Unit
 ) {
     val useDarkTheme = when (themeMode) {

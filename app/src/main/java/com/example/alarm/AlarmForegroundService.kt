@@ -95,7 +95,6 @@ class AlarmForegroundService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
-            .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(fullScreenPending)
             .build()
     }

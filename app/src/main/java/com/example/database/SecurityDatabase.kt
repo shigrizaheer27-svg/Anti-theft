@@ -55,6 +55,9 @@ interface LocalSecurityDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertLocation(location: LocalLocationCacheEntity)
+
+    @Query("DELETE FROM local_location_cache")
+    suspend fun clearCachedLocation()
 }
 
 @Database(

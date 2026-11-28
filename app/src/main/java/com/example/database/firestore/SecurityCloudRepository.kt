@@ -354,6 +354,31 @@ class SecurityCloudRepository(
         }
     }
 
+    suspend fun deleteUserCloudData(): Result<Unit> {
+        var docPath = "users/unknown"
+        return try {
+            val uid = requireUserId()
+            val userDoc = db.collection("users").document(uid)
+            docPath = userDoc.path
+
+            val devicesSnap = userDoc.collection("devices").get().await()
+            for (doc in devicesSnap.documents) {
+                doc.reference.delete().await()
+            }
+            val eventsSnap = userDoc.collection("security_events").get().await()
+            for (doc in eventsSnap.documents) {
+                doc.reference.delete().await()
+            }
+            userDoc.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docPath)
+            Result.failure(e)
+        }
+    }
+
     private fun handleFlowError(error: Throwable, op: OperationType, path: String, expectedUid: String) {
         val firestoreError = generateSequence(error) { it.cause }
             .filterIsInstance<FirebaseFirestoreException>()
