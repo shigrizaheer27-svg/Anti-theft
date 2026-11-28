@@ -224,47 +224,49 @@ class SecurityCloudRepository(
             val osLabel = "Android ${Build.VERSION.RELEASE}".take(40)
 
             if (!existing.exists()) {
-                val payload = mutableMapOf<String, Any?>(
-                    "userId" to uid,
-                    "deviceName" to modelLabel,
-                    "modelName" to modelLabel,
-                    "osVersion" to osLabel,
-                    "latitude" to latitude?.coerceIn(-90.0, 90.0),
-                    "longitude" to longitude?.coerceIn(-180.0, 180.0),
-                    "accuracyMeters" to accuracyMeters?.coerceIn(0.0, 100000.0),
-                    "locationUpdatedAt" to if (updateLocationTimestamp && latitude != null) FieldValue.serverTimestamp() else null,
-                    "batteryPercent" to batteryPercent.coerceIn(0, 100).toLong(),
-                    "charging" to charging,
-                    "networkOnline" to networkOnline,
-                    "protectionActive" to protectionActive,
-                    "remoteRingRequested" to false,
-                    "lostModeEnabled" to false,
-                    "lostModeMessage" to "",
-                    "lastSeenAt" to FieldValue.serverTimestamp(),
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                ).filterValues { it != null } as Map<String, Any>
+                val payload = buildMap<String, Any> {
+                    put("userId", uid)
+                    put("deviceName", modelLabel)
+                    put("modelName", modelLabel)
+                    put("osVersion", osLabel)
+                    if (latitude != null) put("latitude", latitude.coerceIn(-90.0, 90.0))
+                    if (longitude != null) put("longitude", longitude.coerceIn(-180.0, 180.0))
+                    if (accuracyMeters != null) put("accuracyMeters", accuracyMeters.coerceIn(0.0, 100000.0))
+                    if (updateLocationTimestamp && latitude != null) {
+                        put("locationUpdatedAt", FieldValue.serverTimestamp())
+                    }
+                    put("batteryPercent", batteryPercent.coerceIn(0, 100).toLong())
+                    put("charging", charging)
+                    put("networkOnline", networkOnline)
+                    put("protectionActive", protectionActive)
+                    put("remoteRingRequested", false)
+                    put("lostModeEnabled", false)
+                    put("lostModeMessage", "")
+                    put("lastSeenAt", FieldValue.serverTimestamp())
+                    put("createdAt", FieldValue.serverTimestamp())
+                    put("updatedAt", FieldValue.serverTimestamp())
+                }
                 docRef.set(payload).await()
             } else {
-                val updates = mutableMapOf<String, Any?>(
-                    "batteryPercent" to batteryPercent.coerceIn(0, 100).toLong(),
-                    "charging" to charging,
-                    "networkOnline" to networkOnline,
-                    "protectionActive" to protectionActive,
-                    "lastSeenAt" to FieldValue.serverTimestamp(),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
-                if (latitude != null && longitude != null) {
-                    updates["latitude"] = latitude.coerceIn(-90.0, 90.0)
-                    updates["longitude"] = longitude.coerceIn(-180.0, 180.0)
-                    if (accuracyMeters != null) {
-                        updates["accuracyMeters"] = accuracyMeters.coerceIn(0.0, 100000.0)
-                    }
-                    if (updateLocationTimestamp) {
-                        updates["locationUpdatedAt"] = FieldValue.serverTimestamp()
+                val updates = buildMap<String, Any> {
+                    put("batteryPercent", batteryPercent.coerceIn(0, 100).toLong())
+                    put("charging", charging)
+                    put("networkOnline", networkOnline)
+                    put("protectionActive", protectionActive)
+                    put("lastSeenAt", FieldValue.serverTimestamp())
+                    put("updatedAt", FieldValue.serverTimestamp())
+                    if (latitude != null && longitude != null) {
+                        put("latitude", latitude.coerceIn(-90.0, 90.0))
+                        put("longitude", longitude.coerceIn(-180.0, 180.0))
+                        if (accuracyMeters != null) {
+                            put("accuracyMeters", accuracyMeters.coerceIn(0.0, 100000.0))
+                        }
+                        if (updateLocationTimestamp) {
+                            put("locationUpdatedAt", FieldValue.serverTimestamp())
+                        }
                     }
                 }
-                docRef.update(updates.filterValues { it != null } as Map<String, Any>).await()
+                docRef.update(updates).await()
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -333,17 +335,17 @@ class SecurityCloudRepository(
             val uid = requireUserId()
             val docRef = db.collection("users").document(uid).collection("security_events").document()
             docPath = docRef.path
-            val payload = mutableMapOf<String, Any?>(
-                "userId" to uid,
-                "deviceId" to deviceId.take(128),
-                "eventType" to eventType.name,
-                "severity" to eventType.defaultSeverity.name,
-                "title" to title.trim().ifBlank { eventType.label }.take(100),
-                "details" to details.trim().take(300),
-                "latitude" to latitude?.coerceIn(-90.0, 90.0),
-                "longitude" to longitude?.coerceIn(-180.0, 180.0),
-                "createdAt" to FieldValue.serverTimestamp()
-            ).filterValues { it != null } as Map<String, Any>
+            val payload = buildMap<String, Any> {
+                put("userId", uid)
+                put("deviceId", deviceId.take(128))
+                put("eventType", eventType.name)
+                put("severity", eventType.defaultSeverity.name)
+                put("title", title.trim().ifBlank { eventType.label }.take(100))
+                put("details", details.trim().take(300))
+                if (latitude != null) put("latitude", latitude.coerceIn(-90.0, 90.0))
+                if (longitude != null) put("longitude", longitude.coerceIn(-180.0, 180.0))
+                put("createdAt", FieldValue.serverTimestamp())
+            }
             docRef.set(payload).await()
             Result.success(Unit)
         } catch (e: CancellationException) {
