@@ -1,0 +1,6 @@
+{
+  "name": "Anti-Theft Guard",
+  "description": "Protect your phone against theft, unauthorized access, and loss with motion, pocket, and charger alarms plus mobile finder and cloud recovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

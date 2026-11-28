@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Anti-Theft Guard</string>
+    <string name="app_tagline">Protect Your Phone. Detect Theft. Find It Anywhere.</string>
+    <string name="status_protected">Your Phone Is Protected</string>
+    <string name="status_not_protected">Your Phone Is Not Protected</string>
+    <string name="action_activate_protection">ACTIVATE PROTECTION</string>
+    <string name="action_stop_protection">STOP PROTECTION</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_protection">Protection</string>
+    <string name="nav_find_phone">Find Phone</string>
+    <string name="nav_settings">Settings</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="alarm_triggered_title">ALARM ACTIVATED!</string>
+    <string name="alarm_triggered_subtitle">Unauthorized movement or tamper detected.</string>
+    <string name="enter_pin_to_stop">Enter 4-digit PIN to Stop</string>
+    <string name="lost_mode_default_msg">This phone is lost. Please contact the owner using the emergency contact details displayed here.</string>
+    <string name="os_limitation_notice">Android OS may pause background monitoring if the app is force-stopped or restricted by battery saver. Keep notifications and location permissions enabled for best reliability.</string>
+</resources>

@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "UserSecurityProfile": {
+      "title": "UserSecurityProfile",
+      "description": "User-scoped recovery settings and plan state stored per authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in profile and recovery card." },
+        "emergencyContactName": { "type": "string", "description": "Emergency contact name." },
+        "emergencyContactPhone": { "type": "string", "description": "Emergency contact phone number." },
+        "recoveryEmail": { "type": "string", "description": "Recovery contact email address." },
+        "lostPhoneMessage": { "type": "string", "description": "Custom recovery message for lost mode." },
+        "recoveryInstructions": { "type": "string", "description": "Instructions for whoever finds the phone." },
+        "premiumActive": { "type": "boolean", "description": "Whether premium security tier is active." },
+        "premiumPlan": {
+          "type": "string",
+          "enum": ["free", "monthly", "yearly", "lifetime"],
+          "description": "Selected plan tier."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "premiumActive", "premiumPlan", "createdAt", "updatedAt"]
+    },
+    "TrackedDevice": {
+      "title": "TrackedDevice",
+      "description": "Registered Android device under the user's account for Find My Phone, Remote Ring, and Lost Mode.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "deviceName": { "type": "string", "description": "Human-readable device label." },
+        "modelName": { "type": "string", "description": "Device manufacturer and model." },
+        "osVersion": { "type": "string", "description": "Android release version." },
+        "latitude": { "type": "number", "description": "Optional last known latitude (-90..90)." },
+        "longitude": { "type": "number", "description": "Optional last known longitude (-180..180)." },
+        "accuracyMeters": { "type": "number", "description": "Optional GPS accuracy in meters." },
+        "locationUpdatedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp of last location fix." },
+        "batteryPercent": { "type": "integer", "description": "Last reported battery percentage (0..100)." },
+        "charging": { "type": "boolean", "description": "Whether device was charging." },
+        "networkOnline": { "type": "boolean", "description": "Whether network connectivity was active." },
+        "protectionActive": { "type": "boolean", "description": "Whether anti-theft monitoring was armed." },
+        "remoteRingRequested": { "type": "boolean", "description": "Signal requesting target device to sound remote ring." },
+        "remoteRingRequestedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when remote ring was requested." },
+        "lostModeEnabled": { "type": "boolean", "description": "Whether lost phone mode is enabled on this device." },
+        "lostModeMessage": { "type": "string", "description": "Lost phone message displayed for this device." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last heartbeat." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "deviceName",
+        "modelName",
+        "osVersion",
+        "batteryPercent",
+        "charging",
+        "networkOnline",
+        "protectionActive",
+        "remoteRingRequested",
+        "lostModeEnabled",
+        "lostModeMessage",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SecurityEventDoc": {
+      "title": "SecurityEventDoc",
+      "description": "Immutable security event audit log entry synced to user's history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "deviceId": { "type": "string", "description": "Originating device identifier." },
+        "eventType": { "type": "string", "description": "Event category code." },
+        "severity": {
+          "type": "string",
+          "enum": ["INFO", "WARNING", "CRITICAL"],
+          "description": "Event severity."
+        },
+        "title": { "type": "string", "description": "Short summary title." },
+        "details": { "type": "string", "description": "Descriptive details." },
+        "latitude": { "type": "number", "description": "Optional latitude at event time." },
+        "longitude": { "type": "number", "description": "Optional longitude at event time." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." }
+      },
+      "required": ["userId", "deviceId", "eventType", "severity", "title", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSecurityProfile" },
+      "description": "User recovery profile and subscription preferences."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/TrackedDevice" },
+      "description": "Per-user registered devices for Find My Phone and Remote Ring."
+    },
+    "/users/{userId}/security_events/{eventId}": {
+      "schema": { "$ref": "#/entities/SecurityEventDoc" },
+      "description": "Per-user cloud security event history."
+    }
+  }
+}

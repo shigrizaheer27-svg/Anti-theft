@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserSecurityProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        (!('emergencyContactName' in data) || (data.emergencyContactName is string && data.emergencyContactName.size() <= 80)) &&
+        (!('emergencyContactPhone' in data) || (data.emergencyContactPhone is string && data.emergencyContactPhone.size() <= 30)) &&
+        (!('recoveryEmail' in data) || (data.recoveryEmail is string && data.recoveryEmail.size() <= 120)) &&
+        (!('lostPhoneMessage' in data) || (data.lostPhoneMessage is string && data.lostPhoneMessage.size() <= 300)) &&
+        (!('recoveryInstructions' in data) || (data.recoveryInstructions is string && data.recoveryInstructions.size() <= 500)) &&
+        data.premiumActive is bool &&
+        data.premiumPlan in ['free', 'monthly', 'yearly', 'lifetime'];
+    }
+
+    function isValidTrackedDevice(data, userId) {
+      return data.userId == userId &&
+        data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+        data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 80 &&
+        data.osVersion is string && data.osVersion.size() >= 1 && data.osVersion.size() <= 40 &&
+        (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+        (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+        (!('accuracyMeters' in data) || (data.accuracyMeters is number && data.accuracyMeters >= 0 && data.accuracyMeters <= 100000)) &&
+        (!('locationUpdatedAt' in data) || (data.locationUpdatedAt is timestamp && data.locationUpdatedAt <= request.time)) &&
+        data.batteryPercent is int && data.batteryPercent >= 0 && data.batteryPercent <= 100 &&
+        data.charging is bool &&
+        data.networkOnline is bool &&
+        data.protectionActive is bool &&
+        data.remoteRingRequested is bool &&
+        (!('remoteRingRequestedAt' in data) || (data.remoteRingRequestedAt is timestamp && data.remoteRingRequestedAt <= request.time)) &&
+        data.lostModeEnabled is bool &&
+        data.lostModeMessage is string && data.lostModeMessage.size() <= 300 &&
+        data.lastSeenAt is timestamp && data.lastSeenAt <= request.time;
+    }
+
+    function isValidSecurityEvent(data, userId) {
+      return data.userId == userId &&
+        data.deviceId is string && isValidId(data.deviceId) &&
+        data.eventType in [
+          'MOTION_ALARM', 'POCKET_ALARM', 'CHARGER_ALARM', 'PICKUP_ALARM',
+          'WRONG_PIN', 'SIM_CHANGE', 'WIFI_CHANGE', 'REMOTE_RING',
+          'MANUAL_SOS', 'PROTECTION_ARMED', 'PROTECTION_DISARMED', 'LOCATION_UPDATE'
+        ] &&
+        data.severity in ['INFO', 'WARNING', 'CRITICAL'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.details is string && data.details.size() <= 300 &&
+        (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+        (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180));
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'premiumActive', 'premiumPlan', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'emergencyContactName', 'emergencyContactPhone',
+          'recoveryEmail', 'lostPhoneMessage', 'recoveryInstructions',
+          'premiumActive', 'premiumPlan', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidUserSecurityProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserSecurityProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'emergencyContactName', 'emergencyContactPhone',
+          'recoveryEmail', 'lostPhoneMessage', 'recoveryInstructions',
+          'premiumActive', 'premiumPlan', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /devices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(deviceId) &&
+          incoming().keys().hasAll([
+            'userId', 'deviceName', 'modelName', 'osVersion',
+            'batteryPercent', 'charging', 'networkOnline',
+            'protectionActive', 'remoteRingRequested',
+            'lostModeEnabled', 'lostModeMessage',
+            'lastSeenAt', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'deviceName', 'modelName', 'osVersion',
+            'latitude', 'longitude', 'accuracyMeters', 'locationUpdatedAt',
+            'batteryPercent', 'charging', 'networkOnline',
+            'protectionActive', 'remoteRingRequested', 'remoteRingRequestedAt',
+            'lostModeEnabled', 'lostModeMessage',
+            'lastSeenAt', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+          isValidTrackedDevice(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(deviceId) &&
+          isValidTrackedDevice(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'deviceName', 'latitude', 'longitude', 'accuracyMeters', 'locationUpdatedAt',
+            'batteryPercent', 'charging', 'networkOnline', 'protectionActive',
+            'remoteRingRequested', 'remoteRingRequestedAt',
+            'lostModeEnabled', 'lostModeMessage', 'lastSeenAt', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /security_events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll(['userId', 'deviceId', 'eventType', 'severity', 'title', 'details', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'deviceId', 'eventType', 'severity', 'title', 'details', 'latitude', 'longitude', 'createdAt']) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          isValidSecurityEvent(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+    }
+  }
+}
