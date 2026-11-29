@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -54,6 +52,7 @@ import com.example.sensors.SensorTelemetry
 import com.example.ui.components.EmbeddedPinPad
 import com.example.ui.components.InfoDisclosureBanner
 import com.example.ui.components.SecurityTopBar
+import com.example.ui.theme.AppIcons
 import com.example.ui.theme.JetBrainsMonoFontFamily
 
 @Composable
@@ -133,7 +132,7 @@ fun MotionDetectionScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Sensors, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(AppIcons.Sensors, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(8.dp))
                             Text("Live Sensor Calibration", style = MaterialTheme.typography.titleMedium)
                         }
@@ -436,7 +435,7 @@ fun ChargerProtectionScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Filled.BatteryChargingFull,
+                                imageVector = AppIcons.BatteryChargingFull,
                                 contentDescription = null,
                                 tint = if (battery.isCharging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
                             )

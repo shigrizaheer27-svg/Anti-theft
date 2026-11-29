@@ -34,13 +34,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.PhonelinkLock
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -70,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.example.protection.DeviceTelemetryHelper
 import com.example.ui.components.InfoDisclosureBanner
 import com.example.ui.components.LocationDisclosureDialog
+import com.example.ui.theme.AppIcons
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -119,7 +115,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Security,
+                    imageVector = AppIcons.Security,
                     contentDescription = "Anti-Theft Guard Logo",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(56.dp)
@@ -154,17 +150,17 @@ fun OnboardingScreen(onContinue: () -> Unit) {
             OnboardingPage(
                 title = "Instant Motion & Pickup Guard",
                 description = "Place your phone on any table or inside your pocket. Suspicious movement triggers a loud siren, vibration, and flashing torch.",
-                icon = Icons.Filled.Sensors
+                icon = AppIcons.Sensors
             ),
             OnboardingPage(
                 title = "Charger Disconnect Alarm",
                 description = "Charging in an airport or café? The alarm sounds immediately if anyone unplugs your cable, locked until your 4-digit PIN is entered.",
-                icon = Icons.Filled.BatteryChargingFull
+                icon = AppIcons.BatteryChargingFull
             ),
             OnboardingPage(
                 title = "Find My Phone & Remote Ring",
                 description = "Track your phone's GPS coordinates, view last known offline location, display lost-mode recovery details, or ring it from another device.",
-                icon = Icons.Filled.PhonelinkLock
+                icon = AppIcons.PhonelinkLock
             )
         )
     }
@@ -339,7 +335,7 @@ fun PermissionSetupScreen(
             PermissionItemCard(
                 title = "Alarm & Security Notifications",
                 description = "Required on Android 13+ to display active monitoring status and full-screen theft alerts.",
-                icon = Icons.Filled.NotificationsActive,
+                icon = AppIcons.NotificationsActive,
                 granted = notifGranted,
                 buttonTag = "grant_notifications_button",
                 onGrant = {

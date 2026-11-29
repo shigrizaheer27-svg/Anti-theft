@@ -4,11 +4,9 @@ import android.app.Application
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +65,7 @@ import com.example.ui.screens.SecurityAdvisorScreen
 import com.example.ui.screens.SecurityHistoryScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SplashScreen
+import com.example.ui.theme.AppIcons
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -204,7 +203,7 @@ private fun AppContent(
     val tabs = remember {
         listOf(
             BottomTab(AppRoutes.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home, "nav_tab_home"),
-            BottomTab(AppRoutes.PROTECTION, "Protection", Icons.Filled.Security, Icons.Outlined.Security, "nav_tab_protection"),
+            BottomTab(AppRoutes.PROTECTION, "Protection", AppIcons.Security, AppIcons.Security, "nav_tab_protection"),
             BottomTab(AppRoutes.FIND_PHONE, "Find Phone", Icons.Filled.LocationOn, Icons.Outlined.LocationOn, "nav_tab_find_phone"),
             BottomTab(AppRoutes.SETTINGS, "Settings", Icons.Filled.Settings, Icons.Outlined.Settings, "nav_tab_settings")
         )

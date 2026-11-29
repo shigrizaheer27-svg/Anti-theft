@@ -28,9 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FlashlightOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,6 +55,7 @@ import com.example.alarm.AlarmUiState
 import com.example.database.SecuritySettings
 import com.example.ui.components.EmbeddedPinPad
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.AppIcons
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.DangerRedDark
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -127,7 +125,7 @@ fun AlarmScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (alarmState.isCountdown) Icons.Filled.Warning else Icons.Filled.NotificationsActive,
+                        imageVector = if (alarmState.isCountdown) Icons.Filled.Warning else AppIcons.NotificationsActive,
                         contentDescription = "Alarm Siren",
                         tint = Color.White,
                         modifier = Modifier.size(54.dp)
@@ -166,7 +164,7 @@ fun AlarmScreen(
                                 text = "TORCH",
                                 containerColor = DangerRedDark,
                                 contentColor = Color.White,
-                                icon = Icons.Filled.FlashlightOn
+                                icon = AppIcons.FlashlightOn
                             )
                         }
                         if (settings.vibrationEnabled) {
@@ -174,7 +172,7 @@ fun AlarmScreen(
                                 text = "VIBRATING",
                                 containerColor = DangerRedDark,
                                 contentColor = Color.White,
-                                icon = Icons.Filled.Vibration
+                                icon = AppIcons.Vibration
                             )
                         }
                     }

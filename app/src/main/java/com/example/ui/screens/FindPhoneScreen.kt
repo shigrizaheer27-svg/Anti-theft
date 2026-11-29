@@ -22,14 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +55,7 @@ import com.example.ui.UiState
 import com.example.ui.components.InfoDisclosureBanner
 import com.example.ui.components.LocationDisclosureDialog
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.AppIcons
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -130,7 +124,7 @@ fun FindPhoneScreen(
                     text = if (isOnline) "ONLINE" else "OFFLINE",
                     containerColor = if (isOnline) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
                     contentColor = if (isOnline) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    icon = if (isOnline) Icons.Filled.LocationOn else Icons.Filled.CloudOff
+                    icon = if (isOnline) Icons.Filled.LocationOn else AppIcons.CloudOff
                 )
             }
 
@@ -257,7 +251,7 @@ fun FindPhoneScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Text("Locating GPS & Wi-Fi…")
                             } else {
-                                Icon(Icons.Filled.MyLocation, contentDescription = null)
+                                Icon(AppIcons.MyLocation, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (hasLocPerm) "Update Current Location" else "Grant Location & Locate")
                             }
@@ -276,7 +270,7 @@ fun FindPhoneScreen(
                                         .testTag("open_google_maps_button"),
                                     shape = MaterialTheme.shapes.medium
                                 ) {
-                                    Icon(Icons.Filled.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("View Map")
                                 }
@@ -292,7 +286,7 @@ fun FindPhoneScreen(
                                         contentColor = MaterialTheme.colorScheme.onSecondary
                                     )
                                 ) {
-                                    Icon(Icons.Filled.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Directions")
                                 }
@@ -320,7 +314,7 @@ fun FindPhoneScreen(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Icon(Icons.Filled.NotificationsActive, contentDescription = null)
+                    Icon(AppIcons.NotificationsActive, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Ring Phone")
                 }
@@ -332,7 +326,7 @@ fun FindPhoneScreen(
                         .testTag("open_lost_mode_button"),
                     shape = MaterialTheme.shapes.large
                 ) {
-                    Icon(Icons.Filled.PhonelinkLock, contentDescription = null)
+                    Icon(AppIcons.PhonelinkLock, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Lost Mode")
                 }
@@ -414,7 +408,7 @@ fun FindPhoneScreen(
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
-                                            imageVector = Icons.Filled.PhoneAndroid,
+                                            imageVector = AppIcons.PhoneAndroid,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -440,7 +434,7 @@ fun FindPhoneScreen(
                                                 .height(48.dp)
                                                 .testTag("remote_ring_device_${device.id}")
                                         ) {
-                                            Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(AppIcons.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(6.dp))
                                             Text("Ring Remotely")
                                         }

@@ -30,16 +30,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PhonelinkLock
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -73,6 +67,7 @@ import com.example.protection.SecurityAdvisorReport
 import com.example.ui.components.PinVerificationDialog
 import com.example.ui.components.QuickFeatureCard
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.AppIcons
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -153,7 +148,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Shield,
+                        imageVector = AppIcons.Shield,
                         contentDescription = "Anti-Theft Guard Logo",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -181,7 +176,7 @@ fun HomeScreen(
                         .testTag("home_history_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.History,
+                        imageVector = AppIcons.History,
                         contentDescription = "Security History",
                         tint = MaterialTheme.colorScheme.onBackground
                     )
@@ -267,7 +262,7 @@ fun HomeScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = if (armed) Icons.Filled.Lock else Icons.Filled.Shield,
+                                    imageVector = if (armed) Icons.Filled.Lock else AppIcons.Shield,
                                     contentDescription = if (armed) "Stop Protection" else "Activate Protection",
                                     tint = if (armed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(58.dp)
@@ -346,7 +341,7 @@ fun HomeScreen(
                 QuickFeatureCard(
                     title = "Anti-Theft Alarm",
                     subtitle = "Detect suspicious movement",
-                    icon = Icons.Filled.Sensors,
+                    icon = AppIcons.Sensors,
                     accentColor = MaterialTheme.colorScheme.primary,
                     isActive = settings.motionEnabled,
                     tag = "quick_card_motion",
@@ -372,7 +367,7 @@ fun HomeScreen(
                 QuickFeatureCard(
                     title = "Charger Guard",
                     subtitle = "Detect cable disconnect",
-                    icon = Icons.Filled.BatteryChargingFull,
+                    icon = AppIcons.BatteryChargingFull,
                     accentColor = MaterialTheme.colorScheme.tertiary,
                     isActive = settings.chargerEnabled,
                     tag = "quick_card_charger",
@@ -382,7 +377,7 @@ fun HomeScreen(
                 QuickFeatureCard(
                     title = "Pocket Guard",
                     subtitle = "Detect pocket removal",
-                    icon = Icons.Filled.PhonelinkLock,
+                    icon = AppIcons.PhonelinkLock,
                     accentColor = MaterialTheme.colorScheme.primary,
                     isActive = settings.pocketEnabled,
                     tag = "quick_card_pocket",
@@ -409,7 +404,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = if (battery.isCharging) Icons.Filled.BatteryChargingFull else Icons.Filled.BatteryStd,
+                            imageVector = if (battery.isCharging) AppIcons.BatteryChargingFull else AppIcons.BatteryStd,
                             contentDescription = "Battery",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -443,7 +438,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Shield,
+                            imageVector = AppIcons.Shield,
                             contentDescription = "Security Score",
                             tint = if (advisorReport.score >= 80) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
                         )
@@ -481,7 +476,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.History,
+                        imageVector = AppIcons.History,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(26.dp)

@@ -19,10 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -49,6 +45,7 @@ import com.example.database.SecuritySettings
 import com.example.database.firestore.UserSecurityProfile
 import com.example.ui.components.InfoDisclosureBanner
 import com.example.ui.components.SecurityTopBar
+import com.example.ui.theme.AppIcons
 
 @Composable
 fun RingPhoneScreen(
@@ -94,7 +91,7 @@ fun RingPhoneScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            imageVector = AppIcons.VolumeUp,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(56.dp)
@@ -121,7 +118,7 @@ fun RingPhoneScreen(
                                 contentColor = if (alarmState.isActive) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
-                            Icon(Icons.Filled.NotificationsActive, contentDescription = null)
+                            Icon(AppIcons.NotificationsActive, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(if (alarmState.isActive) "Stop Ringing" else "Ring My Phone Now")
                         }
@@ -237,7 +234,7 @@ fun LostPhoneModeScreen(
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.PhonelinkLock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                        Icon(AppIcons.PhonelinkLock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Mark This Device as Lost", style = MaterialTheme.typography.titleMedium)

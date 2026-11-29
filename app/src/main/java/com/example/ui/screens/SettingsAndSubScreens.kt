@@ -28,13 +28,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -72,6 +67,7 @@ import com.example.ui.components.InfoDisclosureBanner
 import com.example.ui.components.LocationDisclosureDialog
 import com.example.ui.components.SecurityTopBar
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.AppIcons
 import com.example.ui.theme.ThemeMode
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -177,21 +173,21 @@ fun SettingsScreen(
             SettingsNavTile(
                 title = "Security Event History",
                 subtitle = "Alarm triggers, wrong PIN logs, SIM & Wi-Fi alerts",
-                icon = Icons.Filled.History,
+                icon = AppIcons.History,
                 tag = "settings_history_tile",
                 onClick = onOpenHistory
             )
             SettingsNavTile(
                 title = "Security Advisor",
                 subtitle = "Audit device lock screen, permissions & sensor health",
-                icon = Icons.Filled.Shield,
+                icon = AppIcons.Shield,
                 tag = "settings_advisor_tile",
                 onClick = onOpenAdvisor
             )
             SettingsNavTile(
                 title = "Privacy Policy & Data Safety",
                 subtitle = "Play Store privacy disclosures, permissions & data deletion",
-                icon = Icons.Filled.PrivacyTip,
+                icon = AppIcons.PrivacyTip,
                 tag = "settings_privacy_tile",
                 onClick = onOpenPrivacy
             )
@@ -212,7 +208,7 @@ fun SettingsScreen(
                         .testTag("sign_out_button"),
                     shape = MaterialTheme.shapes.large
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                    Icon(AppIcons.Logout, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Sign Out (Switch to Local Mode)")
                 }
@@ -287,7 +283,7 @@ fun SecurityHistoryScreen(
                 trailingAction = {
                     if (localEvents.isNotEmpty()) {
                         TextButton(onClick = onClearLocal) {
-                            Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("Clear")
                         }

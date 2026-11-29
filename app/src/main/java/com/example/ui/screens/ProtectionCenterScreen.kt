@@ -18,16 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.DoNotTouch
-import androidx.compose.material.icons.filled.Emergency
-import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.PhonelinkLock
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.SimCardAlert
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -48,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.database.SecuritySettings
 import com.example.protection.SecurityAdvisorReport
 import com.example.sensors.SensorCapabilities
+import com.example.ui.theme.AppIcons
 
 @Composable
 fun ProtectionCenterScreen(
@@ -103,7 +94,7 @@ fun ProtectionCenterScreen(
                 } else {
                     "Accelerometer unavailable on this device."
                 },
-                icon = Icons.Filled.Sensors,
+                icon = AppIcons.Sensors,
                 accentColor = MaterialTheme.colorScheme.primary,
                 checked = settings.motionEnabled,
                 enabled = capabilities.hasAccelerometer,
@@ -121,7 +112,7 @@ fun ProtectionCenterScreen(
                 } else {
                     "No hardware proximity sensor detected; motion fallback available in settings."
                 },
-                icon = Icons.Filled.PhonelinkLock,
+                icon = AppIcons.PhonelinkLock,
                 accentColor = MaterialTheme.colorScheme.primary,
                 checked = settings.pocketEnabled,
                 enabled = true,
@@ -135,7 +126,7 @@ fun ProtectionCenterScreen(
             ProtectionModeCard(
                 title = "Charger Disconnect Alarm",
                 description = "Sounds loud siren immediately if power cable is unplugged while armed.",
-                icon = Icons.Filled.BatteryChargingFull,
+                icon = AppIcons.BatteryChargingFull,
                 accentColor = MaterialTheme.colorScheme.tertiary,
                 checked = settings.chargerEnabled,
                 enabled = true,
@@ -149,7 +140,7 @@ fun ProtectionCenterScreen(
             ProtectionModeCard(
                 title = "Unauthorized Pickup Alert",
                 description = "Detects sudden lift and tilt off a desk while ignoring gentle surface vibrations.",
-                icon = Icons.Filled.DoNotTouch,
+                icon = AppIcons.DoNotTouch,
                 accentColor = MaterialTheme.colorScheme.secondary,
                 checked = settings.pickupEnabled,
                 enabled = capabilities.hasAccelerometer,
@@ -186,7 +177,7 @@ fun ProtectionCenterScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Password,
+                            imageVector = AppIcons.Password,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary
                         )
@@ -218,7 +209,7 @@ fun ProtectionCenterScreen(
             ProtectionModeCard(
                 title = "SIM State Change Alert",
                 description = "Current state: $simStateLabel. Logs and alerts when SIM becomes absent while armed.",
-                icon = Icons.Filled.SimCardAlert,
+                icon = AppIcons.SimCardAlert,
                 accentColor = MaterialTheme.colorScheme.tertiary,
                 checked = settings.simAlertEnabled,
                 enabled = true,
@@ -231,7 +222,7 @@ fun ProtectionCenterScreen(
             ProtectionModeCard(
                 title = "Wi-Fi Change Alert",
                 description = "Notify if the device switches or loses its Wi-Fi network while protection is armed.",
-                icon = Icons.Filled.Wifi,
+                icon = AppIcons.Wifi,
                 accentColor = MaterialTheme.colorScheme.secondary,
                 checked = settings.wifiAlertEnabled,
                 enabled = true,
@@ -255,7 +246,7 @@ fun ProtectionCenterScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Shield,
+                        imageVector = AppIcons.Shield,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -290,7 +281,7 @@ fun ProtectionCenterScreen(
                     contentColor = MaterialTheme.colorScheme.onError
                 )
             ) {
-                Icon(Icons.Filled.Emergency, contentDescription = null)
+                Icon(AppIcons.Emergency, contentDescription = null)
                 Spacer(Modifier.width(10.dp))
                 Text("Trigger Emergency SOS Siren", style = MaterialTheme.typography.labelLarge)
             }

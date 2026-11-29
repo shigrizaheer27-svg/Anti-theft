@@ -21,10 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -49,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
+import com.example.ui.theme.AppIcons
 
 @Composable
 fun AuthScreen(
@@ -102,7 +100,7 @@ fun AuthScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Security,
+                    imageVector = AppIcons.Security,
                     contentDescription = "Anti-Theft Guard Shield",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(48.dp)
@@ -145,12 +143,12 @@ fun AuthScreen(
                         subtitle = "Sync last known GPS coordinates securely across your devices."
                     )
                     AuthBenefitRow(
-                        icon = Icons.Filled.NotificationsActive,
+                        icon = AppIcons.NotificationsActive,
                         title = "Remote Ring & Lost Mode",
                         subtitle = "Trigger a loud alarm or recovery notice from a companion device."
                     )
                     AuthBenefitRow(
-                        icon = Icons.Filled.CloudSync,
+                        icon = AppIcons.CloudSync,
                         title = "Encrypted Security History",
                         subtitle = "Keep tamper events and recovery contacts tied only to your account."
                     )
