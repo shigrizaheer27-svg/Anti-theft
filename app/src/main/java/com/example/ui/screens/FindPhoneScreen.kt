@@ -32,8 +32,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.authentication.GoogleSignInButton
 import com.example.database.LocalLocationCacheEntity
 import com.example.database.firestore.TrackedDevice
@@ -57,6 +60,18 @@ import com.example.ui.components.LocationDisclosureDialog
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.AppIcons
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.Circle
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -94,6 +109,36 @@ fun FindPhoneScreen(
     val displayAcc = cachedLocation?.accuracyMeters ?: currentDevice?.accuracyMeters?.toFloat()
     val updatedMillis = cachedLocation?.updatedAtMillis
         ?: currentDevice?.locationUpdatedAt?.toDate()?.time
+
+    val hasMapsApiKey = remember {
+        val key = BuildConfig.MAPS_API_KEY.trim()
+        key.isNotEmpty() && key != "MY_MAPS_API_KEY"
+    }
+    val isPlayServicesAvailable = remember(context) {
+        try {
+            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        } catch (_: Throwable) {
+            false
+        }
+    }
+    val mapTarget = remember(hasMapsApiKey, isPlayServicesAvailable, displayLat, displayLng) {
+        if (hasMapsApiKey && isPlayServicesAvailable && displayLat != null && displayLng != null) {
+            LatLng(displayLat, displayLng)
+        } else {
+            null
+        }
+    }
+    val showLiveGoogleMap = mapTarget != null
+    val metaText = remember(displayAcc, updatedMillis) {
+        buildString {
+            if (displayAcc != null) append("Accuracy: ±${displayAcc.toInt()} m")
+            if (updatedMillis != null) {
+                val fmt = SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault())
+                if (isNotEmpty()) append(" • ")
+                append("Seen ${fmt.format(Date(updatedMillis))}")
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -134,7 +179,7 @@ fun FindPhoneScreen(
                 )
             }
 
-            // Interactive Coordinate Radar & Location Card
+            // Interactive Google Map (when MAPS_API_KEY & GPS fix are ready) or Coordinate Radar Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
@@ -145,84 +190,126 @@ fun FindPhoneScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(190.dp)
+                            .height(if (showLiveGoogleMap) 240.dp else 190.dp)
                             .background(MaterialTheme.colorScheme.surface)
                     ) {
-                        val gridColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
-                        val pulseColor = MaterialTheme.colorScheme.secondary
-                        val pinColor = MaterialTheme.colorScheme.primary
-
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val w = size.width
-                            val h = size.height
-                            val center = Offset(w / 2f, h / 2f)
-
-                            // Map grid lines
-                            val step = 36.dp.toPx()
-                            var x = 0f
-                            while (x < w) {
-                                drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
-                                x += step
+                        if (mapTarget != null) {
+                            val targetLatLng = mapTarget
+                            val cameraPositionState = rememberCameraPositionState {
+                                position = CameraPosition.fromLatLngZoom(targetLatLng, 16f)
                             }
-                            var y = 0f
-                            while (y < h) {
-                                drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
-                                y += step
+                            val markerState = remember { MarkerState(position = targetLatLng) }
+                            val accuracyStrokeColor = MaterialTheme.colorScheme.primary
+                            val accuracyFillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+
+                            LaunchedEffect(targetLatLng) {
+                                markerState.position = targetLatLng
+                                cameraPositionState.animate(
+                                    update = CameraUpdateFactory.newLatLngZoom(targetLatLng, 16f),
+                                    durationMs = 500
+                                )
                             }
 
-                            // Accuracy & Radar Rings
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    listOf(pulseColor.copy(alpha = 0.28f), Color.Transparent),
-                                    center = center,
-                                    radius = h * 0.42f
-                                ),
-                                radius = h * 0.42f,
-                                center = center
-                            )
-                            drawCircle(
-                                color = pulseColor.copy(alpha = 0.55f),
-                                radius = h * 0.34f,
-                                center = center,
-                                style = Stroke(width = 1.5.dp.toPx())
-                            )
-                            drawCircle(
-                                color = pulseColor.copy(alpha = 0.35f),
-                                radius = h * 0.2f,
-                                center = center,
-                                style = Stroke(width = 1.2.dp.toPx())
-                            )
-                            drawCircle(color = pinColor, radius = 9.dp.toPx(), center = center)
-                        }
-
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(14.dp)
-                        ) {
-                            Text(
-                                text = if (displayLat != null && displayLng != null) {
-                                    "%.5f, %.5f".format(displayLat, displayLng)
-                                } else {
-                                    "No GPS Fix Stored Yet"
-                                },
-                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMonoFontFamily),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            val metaText = buildString {
-                                if (displayAcc != null) append("Accuracy: ±${displayAcc.toInt()} m")
-                                if (updatedMillis != null) {
-                                    val fmt = SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault())
-                                    if (isNotEmpty()) append(" • ")
-                                    append("Seen ${fmt.format(Date(updatedMillis))}")
+                            GoogleMap(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .testTag("embedded_google_map"),
+                                cameraPositionState = cameraPositionState,
+                                properties = MapProperties(isMyLocationEnabled = hasLocPerm),
+                                uiSettings = MapUiSettings(
+                                    zoomControlsEnabled = true,
+                                    compassEnabled = true,
+                                    myLocationButtonEnabled = false,
+                                    mapToolbarEnabled = false
+                                )
+                            ) {
+                                Marker(
+                                    state = markerState,
+                                    title = currentDevice?.deviceName ?: "This Device",
+                                    snippet = metaText.ifEmpty { "Current GPS Fix" }
+                                )
+                                if (displayAcc != null && displayAcc > 0f) {
+                                    Circle(
+                                        center = targetLatLng,
+                                        radius = displayAcc.toDouble().coerceIn(5.0, 500.0),
+                                        fillColor = accuracyFillColor,
+                                        strokeColor = accuracyStrokeColor.copy(alpha = 0.65f),
+                                        strokeWidth = 3f
+                                    )
                                 }
                             }
-                            if (metaText.isNotEmpty()) {
-                                Text(
-                                    text = metaText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            val gridColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f)
+                            val pulseColor = MaterialTheme.colorScheme.secondary
+                            val pinColor = MaterialTheme.colorScheme.primary
+
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val w = size.width
+                                val h = size.height
+                                val center = Offset(w / 2f, h / 2f)
+
+                                val step = 36.dp.toPx()
+                                var x = 0f
+                                while (x < w) {
+                                    drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
+                                    x += step
+                                }
+                                var y = 0f
+                                while (y < h) {
+                                    drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                                    y += step
+                                }
+
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        listOf(pulseColor.copy(alpha = 0.28f), Color.Transparent),
+                                        center = center,
+                                        radius = h * 0.42f
+                                    ),
+                                    radius = h * 0.42f,
+                                    center = center
                                 )
+                                drawCircle(
+                                    color = pulseColor.copy(alpha = 0.55f),
+                                    radius = h * 0.34f,
+                                    center = center,
+                                    style = Stroke(width = 1.5.dp.toPx())
+                                )
+                                drawCircle(
+                                    color = pulseColor.copy(alpha = 0.35f),
+                                    radius = h * 0.2f,
+                                    center = center,
+                                    style = Stroke(width = 1.2.dp.toPx())
+                                )
+                                drawCircle(color = pinColor, radius = 9.dp.toPx(), center = center)
+                            }
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(12.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = if (showLiveGoogleMap) 0.92f else 0.78f),
+                            tonalElevation = 2.dp
+                        ) {
+                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                Text(
+                                    text = if (displayLat != null && displayLng != null) {
+                                        "%.5f, %.5f".format(displayLat, displayLng)
+                                    } else {
+                                        "No GPS Fix Stored Yet"
+                                    },
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMonoFontFamily),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (metaText.isNotEmpty()) {
+                                    Text(
+                                        text = metaText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }

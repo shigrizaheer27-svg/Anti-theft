@@ -76,11 +76,17 @@ jobs:
           fi
 
       - name: Build Optimized APK (APK Only, No AAB)
-        run: >
-          gradle :app:assembleRelease
-          --console=plain
-          -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
-          -Dorg.gradle.workers.max=2
+        env:
+          SECRET_MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          if [ -n "$SECRET_MAPS_API_KEY" ]; then
+            printf 'MAPS_API_KEY=%s\n' "$SECRET_MAPS_API_KEY" > .env
+          fi
+          gradle :app:assembleRelease \
+            --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=2
+          rm -f .env
 
       - name: Report APK Size
         shell: bash
